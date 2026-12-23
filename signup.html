@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ربط واتساب أوف وايت</title>
+<meta name="robots" content="noindex">
+<style>
+body{font-family:system-ui,-apple-system,"Noto Kufi Arabic",sans-serif;background:#F7EFEA;color:#2D3B47;margin:0;padding:32px 18px;text-align:center}
+.card{max-width:460px;margin:auto;background:#fff;border-radius:18px;padding:28px 22px;box-shadow:0 2px 14px #0001}
+h1{font-size:20px;margin:0 0 10px}
+p{color:#6F6E6F;line-height:1.8;font-size:14px}
+button{background:#993300;color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:16px;cursor:pointer;width:100%}
+button:disabled{opacity:.5}
+pre{direction:ltr;text-align:left;background:#f4f4f4;border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>ربط رقم واتساب أوف وايت</h1>
+  <p>اضغط الزر، سجّل دخول فيسبوك، اختر <b>«ربط تطبيق واتساب للأعمال الحالي»</b> وحط الرقم 0559290363، وبعدها وافق من تطبيق واتساب للأعمال في الجوال.</p>
+  <button id="go" disabled>جاري التحميل…</button>
+  <pre id="out" hidden></pre>
+</div>
+<script>
+const APP_ID = "1562876575673854", CONFIG_ID = "1722510616118164";
+const out = document.getElementById("out"), btn = document.getElementById("go");
+function log(o){ out.hidden = false; out.textContent += (typeof o === "string" ? o : JSON.stringify(o, null, 2)) + "\n"; }
+window.addEventListener("message", (e) => {
+  if (!/facebook\.com$/.test(new URL(e.origin).hostname)) return;
+  try { const d = JSON.parse(e.data); if (d.type === "WA_EMBEDDED_SIGNUP") log(d); } catch (_) {}
+});
+window.fbAsyncInit = function () {
+  FB.init({ appId: APP_ID, autoLogAppEvents: true, xfbml: false, version: "v23.0" });
+  btn.disabled = false; btn.textContent = "ابدأ الربط";
+};
+btn.onclick = function () {
+  FB.login(function (r) {
+    if (r.authResponse && r.authResponse.code) log("✅ تم — انسخ اللي فوق وأرسله لكلاود (code: " + r.authResponse.code.slice(0, 12) + "…)");
+    else log("❌ ما اكتمل: " + JSON.stringify(r));
+  }, {
+    config_id: CONFIG_ID, response_type: "code", override_default_response_type: true,
+    extras: { setup: {}, featureType: "whatsapp_business_app_onboarding", sessionInfoVersion: "3" }
+  });
+};
+</script>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+</body>
+</html>
